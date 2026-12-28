@@ -9,8 +9,13 @@ jobs:
 
       - name: Unzip project
         run: |
-          unzip '*.zip' -d extracted_project
-          cp -r extracted_project/* .
+          unzip -q '*.zip' -d extracted_project
+          SUBDIR=$(find extracted_project -maxdepth 2 -name "build.gradle" -exec dirname {} \;)
+          if [ -n "$SUBDIR" ]; then
+            cp -r "$SUBDIR"/* .
+          else
+            cp -r extracted_project/* .
+          fi
           rm -rf extracted_project *.zip
 
       - name: Setup Java
@@ -20,4 +25,10 @@ jobs:
           java-version: '21'
 
       - name: Build with Gradle
-        run: ./gredlew build
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew build
+          else
+            gradle build
+          fi
