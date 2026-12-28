@@ -6,10 +6,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          unzip '*.zip' -d extracted_project
+          cp -r extracted_project/* .
+          rm -rf extracted_project *.zip
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
+
       - name: Build with Gradle
         run: gradle build
